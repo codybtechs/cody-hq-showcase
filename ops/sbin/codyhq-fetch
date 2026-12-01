@@ -1,0 +1,25 @@
+#!/bin/bash
+# codyhq-fetch: update the remote-tracking refs from GitHub (read-only deploy key). Takes NO arguments.
+# Fixed refspec; never merges, checks out or changes the working tree, so nothing starts running.
+# Use `codyhq-apply` (run by Cody as root) to actually deploy a fetched commit.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+unset BASH_ENV ENV CDPATH GLOBIGNORE IFS GIT_SSH GIT_SSH_COMMAND GIT_DIR GIT_WORK_TREE
+
+ROOT=/opt/codyhq
+GIT=/usr/bin/git
+FLOCK=/usr/bin/flock
+TIMEOUT=/usr/bin/timeout
+LOCKDIR=/run/lock
+export HOME=/root     # the repo's core.sshCommand uses /root/.ssh/codyhq_deploy and its known_hosts
+
+[ "$#" -eq 0 ] || { echo "usage: codyhq-fetch (no arguments)" >&2; exit 2; }
+
+exec 9>"$LOCKDIR/codyhq-fetch.lock"
+"$FLOCK" -n 9 || { echo "codyhq-fetch: another fetch is running" >&2; exit 75; }
+
+"$TIMEOUT" 90 "$GIT" -C "$ROOT" fetch --no-tags --no-recurse-submodules origin '+refs/heads/*:refs/remotes/origin/*'
+echo "== remote branches"
+"$GIT" -C "$ROOT" for-each-ref refs/remotes/origin --format='%(refname:short) %(objectname:short)'

@@ -1,0 +1,10 @@
+[Unit]
+Description=Cody HQ encrypted backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Same lock as ops/sbin/codyhq-backup-now, so a manual backup and the timer never overlap.
+ExecStart=/usr/bin/flock -n /run/lock/codyhq-backup.lock /opt/codyhq/backup/backup.sh
+Nice=10

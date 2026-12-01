@@ -1,0 +1,154 @@
+{
+ "_comment": "Committed, non-secret. Which emails tools/bills_mail.py reads and how it reads them (docs/BILLS.md). A rule matches when the sender address is exactly sender.user + '@' + sender.domain (stored split so the repo carries no literal addresses), the subject matches 'subject', and the body matches 'require' if given. Field patterns run on the email text with tags stripped and whitespace collapsed; group 1 is the value. A missing amount or due date never drops the email: the row is kept and flagged for review.",
+ "rules": [
+  {
+   "biller": "example_electric",
+   "kind": "bill",
+   "sender": {
+    "user": "noreply",
+    "domain": "alerts.electric.example.com"
+   },
+   "subject": "^Example Electric: Bill Ready",
+   "amount": "Amount Due:?\\s*\\$\\s?([\\d,]+\\.\\d{2})",
+   "due": "Due Date:?\\s*([A-Z][a-z]+\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})"
+  },
+  {
+   "biller": "example_electric",
+   "kind": "payment",
+   "sender": {
+    "user": "noreply",
+    "domain": "alerts.electric.example.com"
+   },
+   "subject": "^Example Electric: Payment Posted",
+   "amount": "in the amount of \\$\\s?([\\d,]+\\.\\d{2})",
+   "date": "applied on ([A-Z][a-z]+\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})"
+  },
+  {
+   "biller": "rewards_card",
+   "kind": "bill",
+   "sender": {
+    "user": "noreply",
+    "domain": "rewardscard.example.com"
+   },
+   "subject": "^Your [A-Z][a-z]+ \\d{4} statement is ready$",
+   "require": "Statement balance",
+   "amount": "Statement balance:?\\s*\\$\\s?([\\d,]+(?:\\.\\d{2})?)",
+   "minimum": "Minimum due:?\\s*\\$\\s?([\\d,]+(?:\\.\\d{2})?)",
+   "due": "Payment due:?\\s*([A-Z][a-z]+\\.? \\d{1,2}(?:st|nd|rd|th)?(?:,? \\d{4})?)"
+  },
+  {
+   "biller": "rewards_card",
+   "kind": "payment",
+   "sender": {
+    "user": "noreply",
+    "domain": "rewardscard.example.com"
+   },
+   "subject": "^Thank you for your payment",
+   "require": "Payment amount",
+   "amount": "Payment amount:?\\s*\\$\\s?([\\d,]+(?:\\.\\d{2})?)"
+  },
+  {
+   "biller": "card_co",
+   "kind": "bill",
+   "sender": {
+    "user": "cardco",
+    "domain": "services.cardco.example.com"
+   },
+   "subject": "^You have a new statement online",
+   "amount": "Statement Balance:?\\s*\\$\\s?([\\d,]+\\.\\d{2})",
+   "minimum": "minimum payment of \\$\\s?([\\d,]+\\.\\d{2})",
+   "due": "is due on ([A-Z][a-z]+\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})"
+  },
+  {
+   "biller": "home_loan",
+   "kind": "bill",
+   "sender": {
+    "user": "homeloan",
+    "domain": "mail.homeloan.example.com"
+   },
+   "subject": "^Your new monthly statement is ready",
+   "review_reason": "statement email has no amount; check it in Example Home Loans"
+  },
+  {
+   "biller": "card_co",
+   "kind": "payment",
+   "sender": {
+    "user": "cardco",
+    "domain": "services.cardco.example.com"
+   },
+   "subject": "^We.ve received your payment",
+   "amount": "Payment of \\$\\s?([\\d,]+\\.\\d{2})",
+   "date": "posted to your account on ([A-Z][a-z]+\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})"
+  },
+  {
+   "biller": "auto_insurer",
+   "kind": "payment",
+   "sender": {
+    "user": "insurer",
+    "domain": "insurer.example.com"
+   },
+   "subject": "^Thank you for your payment",
+   "amount": "in the amount of \\$\\s?([\\d,]+\\.\\d{2})",
+   "date": "in the amount of \\$\\s?[\\d,]+\\.\\d{2} on ([A-Z][a-z]+\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})"
+  },
+  {
+   "biller": "township_tax",
+   "kind": "payment",
+   "sender": {
+    "user": "noreply",
+    "domain": "payments.example.com"
+   },
+   "subject": "EXAMPLE TOWNSHIP",
+   "amount": "Total charged:?\\s*\\$?\\s?([\\d,]+\\.\\d{2})",
+   "date": "Transaction Date/Time:?\\s*(\\d{1,2}/\\d{1,2}/\\d{4})"
+  },
+  {
+   "biller": "trash_service",
+   "kind": "payment",
+   "sender": {
+    "user": "noreply",
+    "domain": "mail.authorize.net"
+   },
+   "subject": "^Transaction Receipt from Example Disposal And Recycling for ",
+   "require": "Merchant:\\s*Example Disposal And Recycling\\b.*Transaction Type:\\s*Purchase\\b",
+   "amount": "Total:\\s*\\$\\s?([\\d,]+\\.\\d{2})",
+   "date": "Date/Time:\\s*(\\d{1,2}-[A-Za-z]{3}-\\d{4})"
+  },
+  {
+   "biller": "web_host",
+   "kind": "payment",
+   "sender": {
+    "user": "noreply",
+    "domain": "webhost.example.com"
+   },
+   "subject": "^Your ExampleHost Invoice \\d+ From \\d{1,2}/\\d{1,2}/\\d{4} (Is Available|Has Arrived)$",
+   "require": "will be debited from your",
+   "amount": "Invoice [Aa]mount:?\\s*\\$\\s?([\\d,]+\\.\\d{2})",
+   "date": "current invoice \\d+ from (\\d{1,2}/\\d{1,2}/\\d{4})"
+  },
+  {
+   "biller": "phone_co",
+   "kind": "payment",
+   "sender": {
+    "user": "ecare",
+    "domain": "telco.example.com"
+   },
+   "subject": "^Example Telephone eBill Payment$",
+   "require": "eBill Payment details",
+   "amount": "Amount:\\s*\\$\\s?([\\d,]+\\.\\d{2})",
+   "date": "Date / Time:\\s*([A-Z][a-z]+\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})"
+  },
+  {
+   "biller": "gas_co",
+   "kind": "payment",
+   "sender": {
+    "user": "noreply",
+    "domain": "gas.example.com"
+   },
+   "subject": "^Your energy bill is ready\\.?$",
+   "require": "You are enrolled in AutoPay, so this amount will be withdrawn automatically",
+   "amount": "Your \\$\\s?([\\d,]+\\.\\d{2}) bill due on",
+   "date": "bill due on (\\d{1,2}/\\d{1,2}/\\d{4})"
+  }
+ ]
+}

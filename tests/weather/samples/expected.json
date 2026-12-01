@@ -1,0 +1,104 @@
+{
+ "_now": "2030-11-03T15:20:00Z",
+ "schema": 1,
+ "generated_at": "2030-11-03T15:20:00Z",
+ "location_is_placeholder": false,
+ "source": "National Weather Service (api.weather.gov), nearest station: not measured at the blind itself",
+ "station_id": "KTST",
+ "station_name": "Testville Municipal Airport",
+ "observed_at": "2030-11-03T15:15:00Z",
+ "temp_f": 39.2,
+ "wind_mph": 11.2,
+ "wind_gust_mph": 18.0,
+ "wind_deg": 315,
+ "wind_dir": "NW",
+ "pressure_inhg": 29.92,
+ "pressure_trend": "falling",
+ "description": "Mostly Cloudy",
+ "next_12h": [
+  {
+   "time": "2030-11-03T15:00:00Z",
+   "temp_f": 43.0,
+   "wind_mph": 10.0,
+   "wind_dir": "NE",
+   "short": "Cloudy"
+  },
+  {
+   "time": "2030-11-03T16:00:00Z",
+   "temp_f": 44.0,
+   "wind_mph": 10.0,
+   "wind_dir": "E",
+   "short": "Chance Light Rain"
+  },
+  {
+   "time": "2030-11-03T17:00:00Z",
+   "temp_f": 44.0,
+   "wind_mph": 0.0,
+   "wind_dir": "Calm",
+   "short": "Light Rain"
+  },
+  {
+   "time": "2030-11-03T18:00:00Z",
+   "temp_f": 42.0,
+   "wind_mph": 7.0,
+   "wind_dir": "SE",
+   "short": "Rain"
+  },
+  {
+   "time": "2030-11-03T19:00:00Z",
+   "temp_f": 40.0,
+   "wind_mph": 8.0,
+   "wind_dir": "SE",
+   "short": "Rain"
+  },
+  {
+   "time": "2030-11-03T20:00:00Z",
+   "temp_f": 38.0,
+   "wind_mph": 3.0,
+   "wind_dir": "S",
+   "short": "Cloudy"
+  },
+  {
+   "time": "2030-11-03T21:00:00Z",
+   "temp_f": 37.0,
+   "wind_mph": 15.0,
+   "wind_dir": "S",
+   "short": "Mostly Cloudy"
+  },
+  {
+   "time": "2030-11-03T22:00:00Z",
+   "temp_f": 36.0,
+   "wind_mph": 12.0,
+   "wind_dir": "SW",
+   "short": "Partly Cloudy"
+  },
+  {
+   "time": "2030-11-03T23:00:00Z",
+   "temp_f": 35.0,
+   "wind_mph": 6.0,
+   "wind_dir": "SW",
+   "short": "Mostly Clear"
+  },
+  {
+   "time": "2030-11-04T00:00:00Z",
+   "temp_f": 34.0,
+   "wind_mph": 5.0,
+   "wind_dir": "W",
+   "short": "Clear"
+  },
+  {
+   "time": "2030-11-04T01:00:00Z",
+   "temp_f": 33.0,
+   "wind_mph": 4.0,
+   "wind_dir": "W",
+   "short": "Clear"
+  },
+  {
+   "time": "2030-11-04T02:00:00Z",
+   "temp_f": 33.0,
+   "wind_mph": 4.0,
+   "wind_dir": "NW",
+   "short": "Clear"
+  }
+ ]
+}

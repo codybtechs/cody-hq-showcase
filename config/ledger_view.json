@@ -1,0 +1,15 @@
+{
+  "exclude_from_spend": ["Payment", "Card Payment Received", "Credit Card Payment", "Transfer", "Retirement"],
+  "merchant_aliases": {"ALDI INC": "ALDI", "WM SUPERCENTER": "WAL-MART"},
+  "groups": {
+    "Groceries": ["Groceries"],
+    "Dining": ["Restaurants", "Fast Food", "Coffee Shop"],
+    "Fuel & Auto": ["Gas", "Gasoline", "Auto Parts & Service", "Parking", "Public Transportation"],
+    "Home & Bills": ["Mortgage & Rent", "Electric", "Cable & Internet", "Phone", "Water", "Home Supplies", "Insurance", "Medical", "Pets"],
+    "Debt Service": ["Loan Payment"],
+    "Shopping": ["General Merchandise", "Electronics", "Clothing", "Hair", "Pharmacy"],
+    "Fun & Hobbies": ["Hobbies", "Admission & Tickets", "Movies & Music", "Membership", "Donations"],
+    "Taxes & Fees": ["Taxes", "Tax", "Accounting Fees", "Accounting Fee", "Fees", "Fee", "Interest"],
+    "Uncategorized": ["Uncategorized", "Other", "Purchase", "(none)"]
+  }
+}

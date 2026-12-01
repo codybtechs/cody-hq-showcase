@@ -1,0 +1,13 @@
+# Exact pins with hashes (pip install --require-hashes): the build fails loudly on any mismatch, never silently upgrades.
+# These are the wheels for CPython 3.12 on linux/x86_64. To bump: pip download each package for that platform, run
+# `pip hash` on the files, and update the versions and hashes here together.
+gunicorn==23.0.0 \
+    --hash=sha256:ec400d38950de4dfd418cff8328b2c8faed0edb0d517d3394e457c317908ca4d
+packaging==24.2 \
+    --hash=sha256:09abb1bccd265c01f4a3aa3f7a7db064b36514d2cba19a2f694fe6150451a759
+psycopg==3.2.3 \
+    --hash=sha256:644d3973fe26908c73d4be746074f6e5224b03c1101d302d9a53bf565ad64907
+psycopg-binary==3.2.3 \
+    --hash=sha256:64a607e630d9f4b2797f641884e52b9f8e239d35943f51bef817a384ec1678fe
+typing-extensions==4.12.2 \
+    --hash=sha256:04e5ca0351e0f3f85c6853954072df659d0d13fac324d0072316b67d7794700d

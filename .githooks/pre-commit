@@ -1,0 +1,8 @@
+#!/bin/sh
+# Enable once per clone:  git config core.hooksPath .githooks
+# Blocks the commit if the staged diff contains secrets or sensitive file types.
+for py in python3 python py; do
+  if command -v "$py" >/dev/null 2>&1; then exec "$py" scripts/secret-scan.py --staged; fi
+done
+echo "pre-commit: no python found; cannot run secret scan" >&2
+exit 1

@@ -1,0 +1,14 @@
+{
+  "verified_on": "2026-10-11",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "unit": "USD per million tokens (base input, base output; no batch discount, no cache). 1 USD/MTok = 1 micro-USD per token.",
+  "note": "classify.py refuses real runs when this file is missing, verified_on is older than 60 days, or the model has no price entry or no request_extras entry. Re-verify against the source pages, then bump verified_on. Haiku 5.5 is priced higher above 100,000 prompt tokens; classify.py never sends a prompt anywhere near that size.",
+  "request_extras_note": "request_extras is merged into the request body (and the logged payload) for that model. Only {\"thinking\": {\"type\": \"disabled\"|\"between_tools\"}} is accepted. Adaptive thinking is ON by default on these models and thinking tokens count against max_tokens, so without this a small max_tokens is spent entirely on thinking and no text comes back. claude-haiku-5-5: https://platform.claude.com/docs/en/models/haiku-5-5/whats-new-haiku-5-5 (thinking disabled works at high effort or below; default effort is medium). claude-sonnet-5-5: https://platform.claude.com/docs/en/models/sonnet-5-5/whats-new-sonnet-5-5 (disabled returns 400; between_tools turns off up-front thinking at high effort or below; default effort is high; with no tools the response is text only). claude-haiku-4-5 has no entry: thinking is not verified for it, so real runs refuse it.",
+  "models": {
+    "claude-haiku-5-5":  {"input": 0.10, "output": 0.50, "max_prompt_tokens": 100000,
+                          "request_extras": {"thinking": {"type": "disabled"}}},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00,
+                          "request_extras": {"thinking": {"type": "between_tools"}}},
+    "claude-haiku-4-5":  {"input": 1.00, "output": 5.00}
+  }
+}

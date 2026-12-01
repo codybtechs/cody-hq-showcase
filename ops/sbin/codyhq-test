@@ -1,0 +1,32 @@
+#!/bin/bash
+# codyhq-test <roles|schema|api|health|scan|unit>
+#   roles   DB role enforcement test (creates and drops one probe table)
+#   schema  M1 schema grants and role enforcement on the migrated tables (creates and drops nothing permanent)
+#   api     the HQ API role (codyhq_api) can do the notebook write exception and nothing else (synthetic probe rows, removed)
+#   health  health-check failure/recovery paths (stubbed docker and mail; sends nothing)
+#   scan    secret scan over the full git history (read-only)
+#   unit    python unit tests for the alert sender and the scanner
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+unset BASH_ENV ENV CDPATH GLOBIGNORE IFS
+
+ROOT=/opt/codyhq
+BASH=/bin/bash
+PYTHON=/usr/bin/python3
+
+usage() { echo "usage: codyhq-test <roles|schema|api|health|scan|unit>" >&2; exit 2; }
+[ "$#" -eq 1 ] || usage
+cd "$ROOT"
+case "$1" in
+  roles)  exec "$BASH" "$ROOT/tests/m0/roles.sh" ;;
+  schema) exec "$BASH" "$ROOT/tests/m1/roles_schema.sh" ;;
+  api)    exec "$BASH" "$ROOT/tests/api/roles_api.sh" ;;
+  health) exec "$BASH" "$ROOT/tests/health/check_paths.sh" ;;
+  # python3 -I: isolated (no PYTHON* variables, no user site, script directory not on sys.path);
+  # -B: no bytecode written into the checkout (a stray __pycache__ would make the tree "dirty").
+  scan)   exec "$PYTHON" -I -B "$ROOT/scripts/secret-scan.py" --history ;;
+  unit)   "$PYTHON" -I -B "$ROOT/tests/health/test_alert.py" && exec "$PYTHON" -I -B "$ROOT/tests/secret_scan/test_scan.py" ;;
+  *)      usage ;;
+esac

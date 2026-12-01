@@ -1,0 +1,15 @@
+{
+  "name": "bank_csv",
+  "comment": "Checking-style export. Header NAMES only; no values, no account numbers. Dates M/D/YY (no zero padding); Amount is signed, negative = money out, so amount_sign is 1. The file has no status column and no balance column. Category is the bank's own label and is kept only as a hint (source_category).",
+  "columns": {
+    "date": "Date",
+    "description": "Description",
+    "source_category": "Category",
+    "amount": "Amount",
+    "split": "Split",
+    "tags": "Tags"
+  },
+  "required": ["date", "description", "amount"],
+  "date_formats": ["%m/%d/%y"],
+  "amount_sign": 1
+}

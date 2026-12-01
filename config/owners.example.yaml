@@ -1,0 +1,8 @@
+# Copy to config/owners.local.yaml (gitignored) and replace the names with the cardholder strings exactly
+# as they appear in the card export. One "cardholder string: owner" per line; owner is cody | partner | joint.
+# Matching ignores case and extra spaces. A cardholder that is not listed quarantines its rows
+# (reason: unmapped_cardholder). Names are never stored in the ledger or printed by the importer.
+# These names are fake.
+Alex Example: cody
+Sam Sample: partner
+"Household Sample": joint

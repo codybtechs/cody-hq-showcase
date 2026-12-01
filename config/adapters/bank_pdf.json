@@ -1,0 +1,8 @@
+{
+  "name": "bank_pdf",
+  "kind": "statement_pdf",
+  "accounts": {
+    "Everyday Checking Account": "Example Bank/Checking",
+    "Basic Savings Account": "Example Bank/Savings"
+  }
+}

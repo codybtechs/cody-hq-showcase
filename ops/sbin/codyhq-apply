@@ -1,0 +1,251 @@
+#!/bin/bash
+# codyhq-apply [ref]    ROOT ONLY. Run interactively by Cody. NOT in sudoers for codyhq-deploy.
+#
+# Deploys a reviewed commit into /opt/codyhq:
+#   1. refuses unless root, on a terminal, and the working tree is clean
+#   2. fetches (fixed refspec), resolves <ref> (default origin/main) to a full commit hash
+#   3. requires a fast-forward of the current HEAD (never rewrites history)
+#   4. scans the incoming commits with the INSTALLED scanner (never the incoming copy), run as python3 -I -B
+#   5. refuses if anything it would display contains control or invisible/bidirectional characters;
+#      otherwise shows the commit list, file stat, warnings for sensitive paths, and the FULL diff
+#   6. requires you to type the full 40-character hash of the commit
+#   7. fast-forwards, then runs only the follow-up steps the diff calls for
+# It reports and stops on any failure; it never reverts or "fixes" anything by itself.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1 GIT_PAGER=cat GIT_TERMINAL_PROMPT=0
+unset BASH_ENV ENV CDPATH GLOBIGNORE IFS GIT_SSH GIT_SSH_COMMAND GIT_DIR GIT_WORK_TREE GIT_EXTERNAL_DIFF
+
+ROOT=/opt/codyhq
+GIT=/usr/bin/git
+DOCKER=/usr/bin/docker
+SYSTEMCTL=/usr/bin/systemctl
+ANALYZE=/usr/bin/systemd-analyze
+PYTHON=/usr/bin/python3
+FLOCK=/usr/bin/flock
+TIMEOUT=/usr/bin/timeout
+LOCKDIR=/run/lock
+SYSTEMD_DIR=/etc/systemd/system
+LOG=/var/log/codyhq-apply.log
+TTY=/dev/tty
+export HOME=/root     # the repo's core.sshCommand uses /root/.ssh/codyhq_deploy
+
+die() { echo "codyhq-apply: $*" >&2; exit 1; }
+usage() { echo "usage: codyhq-apply [origin/<branch> | <40-hex commit>]" >&2; exit 2; }
+
+# Everything shown to the operator (diff, commit list, stat, file names) is attacker-controlled text.
+# It is written to a root-private temp dir, CHECKED there, and then displayed FROM THE SAME FILES, so
+# what was checked is exactly what is printed. Refused: any control character except \n and \t
+# (ESC, CR, BEL, C1 controls ...) and the invisible/bidirectional characters U+200B-200F, U+202A-202E,
+# U+2066-2069 and U+FEFF, which can make a diff read differently from what it contains.
+# File NAMES are held to a stricter rule (no \n or \t either) because they are printed in warnings.
+# Findings name the file or commit and the character, never print the character itself.
+read -r -d '' UNSAFE_PY <<'PYEOF' || true
+import re, sys
+mode, label = sys.argv[1], sys.argv[2]
+data = sys.stdin.buffer.read()
+CTRL = rb"[\x00-\x08\x0b-\x1f\x7f]|\xc2[\x80-\x9f]"
+HID = rb"\xe2\x80[\x8b-\x8f\xaa-\xae]|\xe2\x81[\xa6-\xa9]|\xef\xbb\xbf"
+if mode == "names":
+    bad = re.compile(rb"[\x00-\x1f\x7f]|\xc2[\x80-\x9f]|" + HID)
+else:
+    bad = re.compile(CTRL + b"|" + HID)
+
+def safe(b):
+    s = b.decode("utf-8", "backslashreplace")
+    return "".join(c if 32 <= ord(c) < 127 else ("\\u%04x" % ord(c) if ord(c) > 255 else "\\x%02x" % ord(c)) for c in s)
+
+def desc(m):
+    b = m.group(0)
+    if len(b) == 1:
+        return "control character 0x%02x" % b[0]
+    cp = ord(b.decode("utf-8"))
+    kind = "control character" if cp < 0xA0 else "invisible/bidirectional character"
+    return "%s U+%04X" % (kind, cp)
+
+found = []
+if mode == "names":
+    for name in data.split(b"\0"):
+        for m in bad.finditer(name):
+            found.append("%s: file name %s: %s" % (label, safe(name), desc(m))); break
+else:
+    cur = None
+    for i, line in enumerate(data.split(b"\n"), 1):
+        if mode == "diff" and line.startswith(b"diff --git "):
+            cur = line.rsplit(b" b/", 1)[-1].strip(b'"')
+        where = None
+        for m in bad.finditer(line):
+            if where is None:
+                h = re.match(rb"([0-9a-f]{40}) ", line)
+                if mode == "diff":
+                    where = "file %s (diff line %d)" % (safe(cur) if cur is not None else "?", i)
+                elif h:
+                    where = "commit %s" % h.group(1)[:12].decode()
+                else:
+                    where = "line %d" % i
+            found.append("%s: %s: %s" % (label, where, desc(m)))
+            break
+for f in found[:30]:
+    print("  " + f)
+if len(found) > 30:
+    print("  ... and %d more" % (len(found) - 30))
+sys.exit(1 if found else 0)
+PYEOF
+unsafe_check() { "$PYTHON" -I -B -c "$UNSAFE_PY" "$1" "$2" < "$3"; }   # <mode> <label> <file>
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+[ "$(id -u)" -eq 0 ] || die "must run as root"   # ROOT-CHECK
+[ "${SUDO_USER:-}" != "codyhq-deploy" ] || die "not available to codyhq-deploy"
+
+[ "$#" -le 1 ] || usage
+REF="${1-origin/main}"      # no colon: an explicitly EMPTY argument is not "unset" and is refused below
+[[ "$REF" =~ ^([0-9a-f]{40}|origin/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*)$ ]] || usage
+case "$REF" in *..*|*.lock|*/.*|*//*) usage ;; esac
+
+exec 9>"$LOCKDIR/codyhq-apply.lock"
+"$FLOCK" -n 9 || die "another apply is running"
+
+cd "$ROOT"
+
+# --- 1. clean tree, no operation in progress ---------------------------------------------------
+if [ -n "$($GIT status --porcelain --untracked-files=normal)" ]; then
+  echo "working tree is NOT clean:" >&2
+  $GIT status --short | head -20 >&2
+  die "refusing to apply on a dirty tree (commit, restore or remove these first)"
+fi
+for f in MERGE_HEAD REBASE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+  if $GIT rev-parse -q --verify "$f" >/dev/null 2>&1; then die "a $f operation is in progress"; fi
+done
+[ -r "$TTY" ] && [ -w "$TTY" ] || die "no terminal available: run this interactively"
+
+OLD="$($GIT rev-parse HEAD)"
+log() { printf '%s old=%s new=%s by=%s result=%s\n' "$(date -u +%FT%TZ)" "$OLD" "${NEW:-none}" "${SUDO_USER:-root}" "$1" >> "$LOG"; }
+NEW=""
+
+# --- 2. fetch and resolve ----------------------------------------------------------------------
+echo "== fetching"
+"$TIMEOUT" 90 "$GIT" fetch --no-tags --no-recurse-submodules origin '+refs/heads/*:refs/remotes/origin/*'
+NEW="$($GIT rev-parse --verify --quiet "${REF}^{commit}")" || die "cannot resolve $REF"
+[ "${#NEW}" -eq 40 ] || die "unexpected commit id"
+
+if [ "$NEW" = "$OLD" ]; then echo "already at $NEW; nothing to do"; exit 0; fi
+
+# --- 3. fast-forward only ----------------------------------------------------------------------
+$GIT merge-base --is-ancestor "$OLD" "$NEW" || die "$NEW is not a fast-forward of the deployed $OLD; refusing"
+
+# --- 4. scan the incoming commits with the installed scanner ------------------------------------
+echo "== secret scan of incoming commits (installed scanner)"
+# -I: isolated (ignores PYTHON* variables, user site and the script's directory, so a file such as
+#     scripts/re.py cannot shadow the standard library); -B: never write bytecode into the checkout.
+if ! "$PYTHON" -I -B "$ROOT/scripts/secret-scan.py" --range "$OLD..$NEW"; then
+  die "scanner reported findings, or cannot scan this range; refusing"
+fi
+
+# --- 5. check, then show everything ------------------------------------------------------------
+$GIT diff --name-only -z "$OLD" "$NEW" > "$WORK/names"
+$GIT log --format='%H %an: %s' "$OLD..$NEW" > "$WORK/log.txt"
+$GIT diff --stat --no-color --no-textconv --no-ext-diff "$OLD" "$NEW" > "$WORK/stat.txt"
+$GIT diff --no-color --no-textconv --no-ext-diff "$OLD" "$NEW" > "$WORK/diff.txt"
+echo "== checking everything that will be displayed for control and invisible/bidirectional characters"
+unsafe_found=0
+unsafe_check names "file names" "$WORK/names" || unsafe_found=1
+unsafe_check lines "commit list" "$WORK/log.txt" || unsafe_found=1
+unsafe_check lines "diffstat" "$WORK/stat.txt" || unsafe_found=1
+unsafe_check diff "diff" "$WORK/diff.txt" || unsafe_found=1
+if [ "$unsafe_found" -ne 0 ]; then
+  log "refused-unsafe-characters"
+  die "REFUSING: the text above would be displayed with characters that can hide or rewrite what it says. Nothing was displayed and nothing was changed. Inspect it elsewhere (for example: git diff $OLD $NEW | cat -v)."
+fi
+echo "   clean"
+
+echo
+echo "== deployed:  $OLD"
+echo "== incoming:  $NEW"
+echo "== commits"
+cat "$WORK/log.txt"
+echo "== files changed"
+cat "$WORK/stat.txt"
+
+warn=()
+while IFS= read -r -d '' f; do
+  case "$f" in
+    backup/age.pub)            warn+=("$f   (backup recipient: a changed key sends backups to someone else)") ;;
+    docker-compose.yml)        warn+=("$f   (container ports, volumes, privileges)") ;;
+    .gitignore|.gitattributes|.githooks/*) warn+=("$f   (repository safety rules)") ;;
+    ops/*)                     warn+=("$f   (privileged wrappers / sudoers; runs as root)") ;;
+    db/init/*)                 warn+=("$f   (database roles and grants)") ;;
+    */systemd/*.service|*/systemd/*.timer) warn+=("$f   (systemd unit, installed into /etc/systemd/system)") ;;
+    backup/*.sh|health/*|scripts/*|.env.example) warn+=("$f   (code that runs as root, or the secrets template)") ;;
+  esac
+done < "$WORK/names"
+if [ "${#warn[@]}" -gt 0 ]; then
+  echo
+  echo "!! SENSITIVE PATHS CHANGED - read the diff below carefully:"
+  printf '!!   %s\n' "${warn[@]}"
+fi
+
+echo
+echo "== FULL DIFF"
+cat "$WORK/diff.txt"
+echo "== END OF DIFF"
+
+# --- 6. typed confirmation ---------------------------------------------------------------------
+echo
+printf 'Deploy commit %s\nType the full 40-character hash to confirm (anything else aborts): ' "$NEW"
+TYPED=""
+IFS= read -r TYPED < "$TTY" || TYPED=""
+TYPED="${TYPED%$'\r'}"
+if [ "$TYPED" != "$NEW" ]; then
+  log "aborted-confirmation-mismatch"
+  die "typed hash does not match; nothing was changed"
+fi
+
+# --- 7. fast-forward and follow-up steps -------------------------------------------------------
+$GIT merge --ff-only --quiet "$NEW" || { log "merge-failed"; die "fast-forward failed; nothing was changed"; }
+[ "$($GIT rev-parse HEAD)" = "$NEW" ] || { log "merge-verify-failed"; die "HEAD is not at $NEW after merge"; }
+echo "== fast-forwarded to $NEW"
+
+changed() { if $GIT diff --quiet "$OLD" "$NEW" -- "$@"; then return 1; else return 0; fi; }
+fail() {
+  echo "POST-STEP FAILED: $*" >&2
+  echo "The code is at $NEW but a follow-up step failed. The previous commit was $OLD. Nothing was reverted." >&2
+  log "partial: $*"
+  exit 1
+}
+
+if changed docker-compose.yml; then
+  echo "-- docker-compose.yml changed: validating, then recreating changed containers"
+  ( cd "$ROOT" && "$DOCKER" compose config -q ) || fail "compose config is invalid"
+  ( cd "$ROOT" && "$DOCKER" compose up -d ) || fail "compose up failed"
+fi
+
+if changed db/init; then
+  echo "-- NOTE: db/init changed. Those scripts run only on an EMPTY data directory; existing databases are NOT altered. Use a migration."
+fi
+
+timers=()
+units_changed=0
+while IFS= read -r -d '' f; do
+  name="$(basename "$f")"
+  install -m 0644 "$ROOT/$f" "$SYSTEMD_DIR/$name" || fail "installing $f"
+  "$ANALYZE" verify "$SYSTEMD_DIR/$name" >/dev/null 2>&1 || fail "systemd-analyze verify $name"
+  units_changed=1
+  case "$name" in *.timer) timers+=("$name") ;; esac
+done < <($GIT diff --name-only -z --diff-filter=ACMR "$OLD" "$NEW" -- backup/systemd health/systemd | grep -z -E '\.(service|timer)$' || true)
+if [ "$units_changed" -eq 1 ]; then
+  echo "-- systemd units changed: reloading"
+  "$SYSTEMCTL" daemon-reload || fail "daemon-reload"
+  for t in "${timers[@]}"; do "$SYSTEMCTL" try-restart "$t" || fail "restarting $t"; done
+fi
+
+if changed ops; then
+  echo "-- ops/ changed: re-installing wrappers and sudoers (validated with visudo first)"
+  "$ROOT/ops/install.sh" --apply-wrappers || fail "ops/install.sh --apply-wrappers"
+fi
+
+log "applied"
+echo "== done: $NEW"
+$DOCKER ps --filter name=codyhq --format '{{.Names}} {{.Status}}' || true

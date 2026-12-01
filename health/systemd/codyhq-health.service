@@ -1,0 +1,8 @@
+[Unit]
+Description=Cody HQ out-of-band health check
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/codyhq/health/check.sh
+Nice=10

@@ -1,0 +1,47 @@
+#!/bin/bash
+# codyhq-status: read-only health summary. Takes NO arguments.
+# Installed root:root 0755 in /usr/local/sbin; run by codyhq-deploy through sudo.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+unset BASH_ENV ENV CDPATH GLOBIGNORE IFS
+
+ROOT=/opt/codyhq
+DOCKER=/usr/bin/docker
+SYSTEMCTL=/usr/bin/systemctl
+SS=/usr/bin/ss
+GIT=/usr/bin/git
+
+[ "$#" -eq 0 ] || { echo "usage: codyhq-status (no arguments)" >&2; exit 2; }
+
+echo "== repo ($ROOT)"
+echo "branch: $($GIT -C "$ROOT" branch --show-current 2>/dev/null || echo '?')  head: $($GIT -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')  dirty files: $($GIT -C "$ROOT" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+
+echo "== containers (id name status ports)"
+$DOCKER ps --format '{{.ID}} {{.Names}} {{.Status}} {{.Ports}}' 2>&1 || echo "docker not reachable"
+
+echo "== listeners on the n8n port (must be the tailnet address only)"
+$SS -ltn 2>/dev/null | awk '$4 ~ /:5679$/ { split($4, a, ":"); ok = ($4 ~ /^100\./) ? "tailnet ok" : "NOT TAILNET"; print $4, ok }'
+
+echo "== timers"
+$SYSTEMCTL list-timers codyhq-backup.timer codyhq-health.timer --no-pager 2>&1 | head -6
+
+echo "== backup"
+if [ -r "$ROOT/backup/out/.last_success" ]; then
+  last="$(cat "$ROOT/backup/out/.last_success")"
+  echo "last success: $(( ( $(date +%s) - last ) / 3600 ))h ago; encrypted files: $(find "$ROOT/backup/out" -maxdepth 1 -name '*.age' | wc -l | tr -d ' ')"
+else
+  echo "no success marker"
+fi
+
+echo "== health state"
+if [ -r "$ROOT/health/state" ]; then
+  read -r st ts < "$ROOT/health/state" || true
+  case "$st" in OK) echo "OK (checked $(( ( $(date +%s) - ${ts:-0} ) / 60 )) min ago)";; *) echo "FAILURE RECORDED (fingerprint $st)";; esac
+else
+  echo "no state file"
+fi
+
+echo "== disk"
+df --output=pcent,avail -h "$ROOT" 2>/dev/null | tail -1 | awk '{print "used " $1 ", free " $2}'

@@ -1,0 +1,66 @@
+# --- Secrets (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.age
+*.gpg
+secrets/
+.secrets/
+
+# --- Local-only config (seed rules, owner mapping, anything personal) ---
+*.local.yaml
+*.local.yml
+*.local.json
+config/*.local.*
+
+# --- Financial / personal data (never commit) ---
+*.csv
+*.pdf
+*.ofx
+*.qfx
+*.xlsx
+*.xls
+imports/
+exports/
+data/
+statements/
+web/data/
+
+# --- Database dumps and backups ---
+*.sql
+*.dump
+*.sql.gz
+*.tar
+*.tar.gz
+*.zip
+backups/
+backup/out/
+health/state
+
+# Narrow exceptions: schema/migration SQL only (must read secrets from env, never embed them).
+# Dump-style SQL anywhere else (e.g. backup/) stays ignored by *.sql above.
+!db/init/*.sql
+!db/migrations/*.sql
+# Reference-data seeds (category taxonomy only; reviewed by Cody, applied by the owner, never auto-applied).
+!db/seed/*.sql
+pgdata/
+n8n-data/
+
+# --- n8n exports can embed credentials; review before committing any ---
+n8n-exports/
+
+# --- Build / tooling ---
+node_modules/
+__pycache__/
+*.pyc
+dist/
+build/
+.vite/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

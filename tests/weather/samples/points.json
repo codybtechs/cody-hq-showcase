@@ -1,0 +1,11 @@
+{
+ "type": "Feature",
+ "properties": {
+  "gridId": "TST",
+  "gridX": 10,
+  "gridY": 10,
+  "forecastHourly": "https://api.weather.gov/gridpoints/TST/10,10/forecast/hourly",
+  "observationStations": "https://api.weather.gov/gridpoints/TST/10,10/stations",
+  "timeZone": "America/Detroit"
+ }
+}

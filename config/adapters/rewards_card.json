@@ -1,0 +1,20 @@
+{
+  "name": "rewards_card",
+  "columns": {
+    "date": "Date",
+    "description": "Description",
+    "source_category": "Type",
+    "amount": "Amount",
+    "cardholder": "Cardholder",
+    "balance": "Balance"
+  },
+  "required": ["date", "description", "amount", "cardholder", "balance"],
+  "date_formats": ["%Y-%m-%d"],
+  "amount_sign": -1,
+  "status_column": "Status",
+  "status_map": {"Posted": "posted", "Pending": "pending", "Declined": "declined"},
+  "owner_from": "cardholder",
+  "ignore_rules": [
+    {"status": "other", "amount_zero": true, "description_empty": true, "reason": "ignored_zero_other"}
+  ]
+}

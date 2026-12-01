@@ -1,0 +1,26 @@
+{
+  "collection": "sits",
+  "title": "Sit log",
+  "description": "One entry per sit: when, where, the weather, what you saw. Notes only; this room never states season dates or rules.",
+  "building": "deer_blind",
+  "sort": "date",
+  "fields": [
+    {"name": "date", "type": "date", "label": "Date", "required": true},
+    {"name": "start_time", "type": "text", "label": "Start (24 h)", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "format": "time24", "max_length": 8, "placeholder": "05:45", "help": "24-hour, like 06:00. 6am or 6:30pm also work."},
+    {"name": "end_time", "type": "text", "label": "End (24 h)", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "format": "time24", "max_length": 8, "placeholder": "09:30"},
+    {"name": "stand", "type": "select", "label": "Stand / spot", "required": true, "searchable": true,
+     "options": ["Home blind", "Ridge stand", "Creek crossing", "Field edge", "Other"],
+     "help": "The list lives in config/notebooks/sits.json: edit it there."},
+    {"name": "wind_dir", "type": "select", "label": "Wind direction", "options": ["N", "NE", "E", "SE", "S", "SW", "W", "NW", "Calm", "Variable"]},
+    {"name": "wind_mph", "type": "number", "label": "Wind (mph)", "min": 0, "max": 100},
+    {"name": "temp_f", "type": "number", "label": "Temp (°F)", "min": -60, "max": 130},
+    {"name": "sightings", "type": "list", "label": "Sightings", "max_items": 20, "item_fields": [
+      {"name": "species", "type": "text", "label": "Species", "required": true, "searchable": true, "max_length": 60},
+      {"name": "count", "type": "number", "label": "Count", "integer": true, "min": 0, "max": 999},
+      {"name": "notes", "type": "text", "label": "Notes", "searchable": true, "max_length": 200}
+    ]},
+    {"name": "shot_taken", "type": "bool", "label": "Shot taken"},
+    {"name": "harvest_notes", "type": "multiline", "label": "Harvest notes", "searchable": true},
+    {"name": "notes", "type": "multiline", "label": "General notes", "searchable": true}
+  ]
+}

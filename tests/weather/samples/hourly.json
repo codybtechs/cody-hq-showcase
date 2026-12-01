@@ -1,0 +1,261 @@
+{
+ "type": "Feature",
+ "properties": {
+  "units": "us",
+  "generatedAt": "2030-11-03T15:10:00+00:00",
+  "periods": [
+   {
+    "number": 1,
+    "name": "",
+    "startTime": "2030-11-03T09:00:00-05:00",
+    "endTime": "2030-11-03T10:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 41,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "5 mph",
+    "windDirection": "NNE",
+    "shortForecast": "Mostly Cloudy",
+    "detailedForecast": ""
+   },
+   {
+    "number": 2,
+    "name": "",
+    "startTime": "2030-11-03T10:00:00-05:00",
+    "endTime": "2030-11-03T11:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 43,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "5 to 10 mph",
+    "windDirection": "NE",
+    "shortForecast": "Cloudy",
+    "detailedForecast": ""
+   },
+   {
+    "number": 3,
+    "name": "",
+    "startTime": "2030-11-03T11:00:00-05:00",
+    "endTime": "2030-11-03T12:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 44,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "10 mph",
+    "windDirection": "ENE",
+    "shortForecast": "Chance Light Rain",
+    "detailedForecast": ""
+   },
+   {
+    "number": 4,
+    "name": "",
+    "startTime": "2030-11-03T12:00:00-05:00",
+    "endTime": "2030-11-03T13:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 44,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "0 mph",
+    "windDirection": "",
+    "shortForecast": "Light Rain",
+    "detailedForecast": ""
+   },
+   {
+    "number": 5,
+    "name": "",
+    "startTime": "2030-11-03T13:00:00-05:00",
+    "endTime": "2030-11-03T14:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 42,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "7 mph",
+    "windDirection": "ESE",
+    "shortForecast": "Rain",
+    "detailedForecast": ""
+   },
+   {
+    "number": 6,
+    "name": "",
+    "startTime": "2030-11-03T14:00:00-05:00",
+    "endTime": "2030-11-03T15:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 40,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "8 mph",
+    "windDirection": "SE",
+    "shortForecast": "Rain",
+    "detailedForecast": ""
+   },
+   {
+    "number": 7,
+    "name": "",
+    "startTime": "2030-11-03T15:00:00-05:00",
+    "endTime": "2030-11-03T16:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 38,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "3 mph",
+    "windDirection": "SSE",
+    "shortForecast": "Cloudy",
+    "detailedForecast": ""
+   },
+   {
+    "number": 8,
+    "name": "",
+    "startTime": "2030-11-03T16:00:00-05:00",
+    "endTime": "2030-11-03T17:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 37,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "9 to 15 mph",
+    "windDirection": "S",
+    "shortForecast": "Mostly Cloudy",
+    "detailedForecast": ""
+   },
+   {
+    "number": 9,
+    "name": "",
+    "startTime": "2030-11-03T17:00:00-05:00",
+    "endTime": "2030-11-03T18:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 36,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "12 mph",
+    "windDirection": "SSW",
+    "shortForecast": "Partly Cloudy",
+    "detailedForecast": ""
+   },
+   {
+    "number": 10,
+    "name": "",
+    "startTime": "2030-11-03T18:00:00-05:00",
+    "endTime": "2030-11-03T19:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 35,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "6 mph",
+    "windDirection": "SW",
+    "shortForecast": "Mostly Clear",
+    "detailedForecast": ""
+   },
+   {
+    "number": 11,
+    "name": "",
+    "startTime": "2030-11-03T19:00:00-05:00",
+    "endTime": "2030-11-03T20:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 34,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "5 mph",
+    "windDirection": "WSW",
+    "shortForecast": "Clear",
+    "detailedForecast": ""
+   },
+   {
+    "number": 12,
+    "name": "",
+    "startTime": "2030-11-03T20:00:00-05:00",
+    "endTime": "2030-11-03T21:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 33,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "4 mph",
+    "windDirection": "W",
+    "shortForecast": "Clear",
+    "detailedForecast": ""
+   },
+   {
+    "number": 13,
+    "name": "",
+    "startTime": "2030-11-03T21:00:00-05:00",
+    "endTime": "2030-11-03T22:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 33,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "4 mph",
+    "windDirection": "WNW",
+    "shortForecast": "Clear",
+    "detailedForecast": ""
+   },
+   {
+    "number": 14,
+    "name": "",
+    "startTime": "2030-11-03T22:00:00-05:00",
+    "endTime": "2030-11-03T23:00:00-05:00",
+    "isDaytime": true,
+    "temperature": 32,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 10
+    },
+    "windSpeed": "3 mph",
+    "windDirection": "NW",
+    "shortForecast": "Clear",
+    "detailedForecast": ""
+   }
+  ]
+ }
+}

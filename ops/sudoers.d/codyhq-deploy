@@ -1,0 +1,56 @@
+# /etc/sudoers.d/codyhq-deploy
+# Managed by /opt/codyhq/ops/install.sh. NEVER edit in place; validate any change with:
+#   visudo -cf ops/sudoers.d/codyhq-deploy
+#
+# codyhq-deploy may run ONLY the root-owned wrappers below, with ONLY these exact argument lists.
+# No wildcards: sudo itself rejects any other argument, and each wrapper re-validates its
+# arguments with a strict `case` whitelist. codyhq-apply is deliberately NOT listed: deploying
+# is done by Cody as root, with the full diff and a typed commit hash.
+
+Defaults:codyhq-deploy env_reset, !setenv, timestamp_timeout=0, use_pty, secure_path="/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Wrappers that take no arguments ("" means: no arguments allowed).
+Cmnd_Alias CODYHQ_NOARGS = \
+    /usr/local/sbin/codyhq-status "", \
+    /usr/local/sbin/codyhq-fetch "", \
+    /usr/local/sbin/codyhq-backup-now "", \
+    /usr/local/sbin/codyhq-health-test ""
+
+# codyhq-test <roles|schema|api|health|scan|unit>
+Cmnd_Alias CODYHQ_TEST = \
+    /usr/local/sbin/codyhq-test roles, \
+    /usr/local/sbin/codyhq-test schema, \
+    /usr/local/sbin/codyhq-test api, \
+    /usr/local/sbin/codyhq-test health, \
+    /usr/local/sbin/codyhq-test scan, \
+    /usr/local/sbin/codyhq-test unit
+
+# codyhq-logs <postgres|n8n|backup|health|apply> [20|50|100|200]
+Cmnd_Alias CODYHQ_LOGS = \
+    /usr/local/sbin/codyhq-logs postgres, \
+    /usr/local/sbin/codyhq-logs postgres 20, \
+    /usr/local/sbin/codyhq-logs postgres 50, \
+    /usr/local/sbin/codyhq-logs postgres 100, \
+    /usr/local/sbin/codyhq-logs postgres 200, \
+    /usr/local/sbin/codyhq-logs n8n, \
+    /usr/local/sbin/codyhq-logs n8n 20, \
+    /usr/local/sbin/codyhq-logs n8n 50, \
+    /usr/local/sbin/codyhq-logs n8n 100, \
+    /usr/local/sbin/codyhq-logs n8n 200, \
+    /usr/local/sbin/codyhq-logs backup, \
+    /usr/local/sbin/codyhq-logs backup 20, \
+    /usr/local/sbin/codyhq-logs backup 50, \
+    /usr/local/sbin/codyhq-logs backup 100, \
+    /usr/local/sbin/codyhq-logs backup 200, \
+    /usr/local/sbin/codyhq-logs health, \
+    /usr/local/sbin/codyhq-logs health 20, \
+    /usr/local/sbin/codyhq-logs health 50, \
+    /usr/local/sbin/codyhq-logs health 100, \
+    /usr/local/sbin/codyhq-logs health 200, \
+    /usr/local/sbin/codyhq-logs apply, \
+    /usr/local/sbin/codyhq-logs apply 20, \
+    /usr/local/sbin/codyhq-logs apply 50, \
+    /usr/local/sbin/codyhq-logs apply 100, \
+    /usr/local/sbin/codyhq-logs apply 200
+
+codyhq-deploy ALL = (root) NOPASSWD: CODYHQ_NOARGS, CODYHQ_TEST, CODYHQ_LOGS

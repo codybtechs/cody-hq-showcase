@@ -1,0 +1,30 @@
+#!/bin/bash
+# codyhq-health-test: send ONE test alert through the real mail path. Takes NO arguments.
+# flock prevents overlap; a 60 second cool-down stops it being used to flood the mailbox.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+unset BASH_ENV ENV CDPATH GLOBIGNORE IFS
+
+ROOT=/opt/codyhq
+FLOCK=/usr/bin/flock
+LOCKDIR=/run/lock
+STAMP=/run/codyhq-health-test.stamp
+COOLDOWN_S=60
+
+[ "$#" -eq 0 ] || { echo "usage: codyhq-health-test (no arguments)" >&2; exit 2; }
+
+exec 9>"$LOCKDIR/codyhq-health-test.lock"
+"$FLOCK" -n 9 || { echo "codyhq-health-test: already running" >&2; exit 75; }
+
+if [ -e "$STAMP" ]; then
+  age=$(( $(date +%s) - $(stat -c %Y "$STAMP") ))
+  if [ "$age" -lt "$COOLDOWN_S" ]; then
+    echo "codyhq-health-test: cool-down, try again in $(( COOLDOWN_S - age ))s" >&2
+    exit 75
+  fi
+fi
+: > "$STAMP"
+
+"$ROOT/health/check.sh" --test-alert

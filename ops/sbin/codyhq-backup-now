@@ -1,0 +1,19 @@
+#!/bin/bash
+# codyhq-backup-now: run one encrypted backup now. Takes NO arguments.
+# Shares its lock with the nightly timer unit, so the two can never overlap.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+unset BASH_ENV ENV CDPATH GLOBIGNORE IFS
+
+ROOT=/opt/codyhq
+FLOCK=/usr/bin/flock
+LOCKDIR=/run/lock
+
+[ "$#" -eq 0 ] || { echo "usage: codyhq-backup-now (no arguments)" >&2; exit 2; }
+
+exec 9>"$LOCKDIR/codyhq-backup.lock"
+"$FLOCK" -n 9 || { echo "codyhq-backup-now: a backup is already running" >&2; exit 75; }
+
+"$ROOT/backup/backup.sh"

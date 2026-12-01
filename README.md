@@ -1,8 +1,10 @@
-# Cody HQ
+﻿# Cody HQ
 
 A self-hosted, privacy-first "life HQ" that runs on a small VPS. It imports bank and card exports, reads bill emails, categorizes spending with rules first and a budget-capped LLM second, collects weather for a hunting log, and raises its own alerts. Everything is reachable only over a private Tailscale network, every agent is read-only by default, and the database enforces that with least-privilege roles.
 
 The interface is a pixel-art homestead: each building is a life domain (Finance barn, Farmhouse mailbox, Deer blind, Market stall) and each room inside holds one agent.
+
+![Cody HQ homestead view](docs/screenshots/homestead.png)
 
 > This is a sanitized public copy of a private project. Names, hosts, billers, banks and locations have been replaced with placeholders, and all data in tests and fixtures is synthetic.
 
